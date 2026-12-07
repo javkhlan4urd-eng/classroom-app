@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Дэвтэр — Цэцэрлэгийн бүлгийн ажлын систем</title>
+<style>
+html, body { margin: 0; padding: 0; min-height: 100%; background: #FAF6EE; }
+#app { min-height: 100vh; }
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+.dv-root {
+  --bg: #FAF6EE;
+  --paper: #FFFFFF;
+  --ink: #23241F;
+  --ink-soft: #746C5C;
+  --ink-faint: #A79E8C;
+  --line: #E6DFCE;
+  --accent: #2B5C6B;
+  --accent-soft: #E4EEEF;
+  --danger: #B5473A;
+  --danger-soft: #F6E5E1;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --group: #2B5C6B;
+  --group-soft: #E4EEEF;
+  font-family: 'Manrope', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100%;
+  width: 100%;
+  position: relative;
+}
+.dv-root * { box-sizing: border-box; }
+.dv-root ::selection { background: var(--group); color: #fff; }
+
+.dv-display { font-family: 'Unbounded', sans-serif; letter-spacing: -0.01em; }
+.dv-mono { font-family: 'JetBrains Mono', monospace; }
+
+.dv-root button { font-family: inherit; cursor: pointer; }
+.dv-root input, .dv-root select, .dv-root textarea { font-family: inherit; }
+.dv-root button:focus-visible,
+.dv-root input:focus-visible,
+.dv-root select:focus-visible,
+.dv-root textarea:focus-visible,
+.dv-root a:focus-visible {
+  outline: 2.5px solid var(--group);
+  outline-offset: 2px;
+}
+
+/* ---------- Login ---------- */
+.dv-login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(43,92,107,0.10), transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(161,75,107,0.10), transparent 42%),
+    var(--bg);
+}
+.dv-login-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 40px 34px 30px;
+  box-shadow: 0 24px 60px -30px rgba(35,36,31,0.35);
+  position: relative;
+  overflow: hidden;
+}
+.dv-login-card::before {
+  content: "";
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4A5B8C, #A14B6B);
+  opacity: 0.13;
+}
+.dv-brand {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 26px;
+}
+.dv-brand-mark {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(150deg, #2B5C6B, #1c3f4a);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 800; font-size: 19px;
+  flex-shrink: 0;
+}
+.dv-brand-title { font-size: 20px; font-weight: 700; line-height: 1.1; }
+.dv-brand-sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+.dv-login-h1 { font-size: 26px; font-weight: 700; margin: 0 0 6px; line-height: 1.2; }
+.dv-login-p { font-size: 14px; color: var(--ink-soft); margin: 0 0 24px; line-height: 1.5; }
+
+.dv-field { margin-bottom: 16px; }
+.dv-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 7px; }
+.dv-input {
+  width: 100%; padding: 13px 14px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: #FCFAF4;
+  font-size: 15px; color: var(--ink);
+}
+.dv-input.dv-mono { letter-spacing: 0.06em; text-transform: uppercase; }
+.dv-input::placeholder { color: var(--ink-faint); }
+
+.dv-btn {
+  border: none; border-radius: 12px; padding: 13px 18px;
+  font-weight: 700; font-size: 14.5px; display: inline-flex;
+  align-items: center; justify-content: center; gap: 8px;
+  transition: transform .12s ease, opacity .12s ease;
+}
+.dv-btn:active { transform: scale(0.98); }
+.dv-btn-primary { background: var(--ink); color: #fff; width: 100%; }
+.dv-btn-primary:hover { opacity: 0.88; }
+.dv-btn-ghost { background: transparent; color: var(--ink-soft); border: 1.5px solid var(--line); }
+.dv-btn-ghost:hover { border-color: var(--ink-soft); color: var(--ink); }
+.dv-btn-danger { background: var(--danger-soft); color: var(--danger); }
+.dv-btn-sm { padding: 8px 12px; font-size: 12.5px; border-radius: 9px; }
+
+.dv-error { background: var(--danger-soft); color: var(--danger); font-size: 13px; padding: 10px 12px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; }
+
+.dv-hint-toggle { font-size: 12.5px; color: var(--ink-faint); background: none; border: none; margin-top: 18px; display: flex; align-items: center; gap: 5px; }
+.dv-hint-toggle:hover { color: var(--ink-soft); }
+.dv-hint-box { margin-top: 12px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; }
+.dv-hint-row { display: flex; justify-content: space-between; padding: 4px 0; color: var(--ink-soft); }
+.dv-hint-row b { color: var(--ink); font-family: 'JetBrains Mono', monospace; }
+
+/* ---------- Shell ---------- */
+.dv-shell { min-height: 100vh; display: flex; }
+.dv-sidebar {
+  width: 256px; flex-shrink: 0; background: var(--paper);
+  border-right: 1px solid var(--line); padding: 22px 14px;
+  display: flex; flex-direction: column; gap: 4px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.dv-side-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; }
+.dv-side-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--group); display:flex;align-items:center;justify-content:center; color:#fff; font-weight:800; font-size:15px; flex-shrink:0; }
+.dv-side-title { font-size: 15px; font-weight: 700; line-height: 1.15; }
+.dv-side-sub { font-size: 11px; color: var(--ink-soft); }
+
+.dv-tab {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 12px; border-radius: 11px 4px 4px 11px;
+  border: none; background: transparent; color: var(--ink-soft);
+  font-size: 13.5px; font-weight: 600; text-align: left; width: 100%;
+  position: relative; margin-bottom: 2px;
+}
+.dv-tab:hover { background: #F5F0E4; color: var(--ink); }
+.dv-tab.active { background: var(--group-soft); color: var(--ink); }
+.dv-tab.active::before {
+  content: ""; position: absolute; left: -14px; top: 8px; bottom: 8px; width: 4px;
+  border-radius: 4px; background: var(--group);
+}
+.dv-tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); margin-left: auto; flex-shrink: 0; }
+.dv-tab.active .dv-tab-dot { background: var(--group); }
+.dv-tab-count { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--ink-faint); background: #F1ECDF; padding: 1px 7px; border-radius: 20px; }
+.dv-tab.active .dv-tab-count { background: var(--group); color: #fff; }
+
+.dv-side-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.dv-side-user { display: flex; align-items: center; gap: 9px; padding: 8px; border-radius: 10px; background: #F7F3E9; margin-bottom: 8px; }
+.dv-side-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--group); color: #fff; display:flex;align-items:center;justify-content:center; font-weight:700; font-size:12.5px; flex-shrink:0; }
+.dv-side-uname { font-size: 12.5px; font-weight: 700; line-height:1.2; }
+.dv-side-urole { font-size: 10.5px; color: var(--ink-soft); }
+.dv-logout { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--ink-soft); font-size: 12.5px; font-weight: 700; }
+.dv-logout:hover { color: var(--danger); border-color: var(--danger-soft); background: var(--danger-soft); }
+
+.dv-main { flex: 1; min-width: 0; }
+.dv-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 30px; border-bottom: 1px solid var(--line);
+  background: rgba(250,246,238,0.85); backdrop-filter: blur(6px);
+  position: sticky; top: 0; z-index: 5;
+}
+.dv-topbar-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-faint); font-weight: 700; margin-bottom: 3px; }
+.dv-topbar-h1 { font-size: 21px; font-weight: 700; }
+.dv-groupchip { display:inline-flex; align-items:center; gap:6px; padding: 5px 11px 5px 8px; border-radius: 20px; background: var(--group-soft); font-size: 12px; font-weight: 700; color: var(--ink); }
+.dv-groupdot { width: 8px; height: 8px; border-radius: 50%; background: var(--group); }
+
+.dv-content { padding: 28px 30px 60px; max-width: 980px; }
+
+/* ---------- Group switch pills (methodologist) ---------- */
+.dv-pillrow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+.dv-pill {
+  border: 1.5px solid var(--line); background: var(--paper); border-radius: 30px;
+  padding: 8px 15px 8px 11px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft);
+  display: flex; align-items: center; gap: 7px;
+}
+.dv-pill:hover { border-color: var(--ink-soft); color: var(--ink); }
+.dv-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.dv-pilldot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ---------- Home ---------- */
+.dv-hero { margin-bottom: 26px; }
+.dv-hero-eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--group); margin-bottom: 8px; display:flex; align-items:center; gap:6px; }
+.dv-hero-h1 { font-size: 30px; font-weight: 700; line-height: 1.15; margin: 0 0 8px; }
+.dv-hero-p { font-size: 14.5px; color: var(--ink-soft); max-width: 560px; line-height: 1.55; }
+
+.dv-statgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+.dv-statcard {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px 18px 16px; position: relative; overflow: hidden; cursor: pointer;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.dv-statcard:hover { border-color: var(--group); transform: translateY(-2px); }
+.dv-statcard::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background: var(--group); }
+.dv-statnum { font-family: 'Unbounded', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+.dv-statlabel { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+
+.dv-panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+.dv-panel-h { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+.dv-feed-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.dv-feed-item:last-child { border-bottom: none; padding-bottom: 0; }
+.dv-feed-icon { width: 32px; height: 32px; border-radius: 9px; background: var(--group-soft); display:flex; align-items:center; justify-content:center; flex-shrink: 0; color: var(--group); }
+.dv-feed-title { font-size: 13.5px; font-weight: 700; }
+.dv-feed-meta { font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; }
+.dv-empty { text-align: center; padding: 30px 10px; color: var(--ink-faint); font-size: 13px; }
+
+.dv-overview-table { width: 100%; border-collapse: collapse; }
+.dv-overview-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-faint); padding: 8px 10px; border-bottom: 1.5px solid var(--line); }
+.dv-overview-table td { padding: 12px 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.dv-overview-table tr:last-child td { border-bottom: none; }
+.dv-overview-table tr:hover td { background: #F8F4E9; }
+.dv-num-badge { font-family: 'JetBrains Mono', monospace; font-weight: 600; background: #F1ECDF; padding: 2px 9px; border-radius: 20px; font-size: 12px; }
+
+/* ---------- Section header ---------- */
+.dv-sec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.dv-sec-eyebrow { font-size: 12px; font-weight: 700; color: var(--group); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.dv-sec-h1 { font-size: 25px; font-weight: 700; margin: 0 0 6px; }
+.dv-sec-p { font-size: 13.5px; color: var(--ink-soft); }
+
+/* ---------- Entry form ---------- */
+.dv-form { background: var(--paper); border: 1.5px solid var(--group); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+.dv-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dv-form-grid3 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dv-textarea { width: 100%; min-height: 90px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #FCFAF4; font-size: 14px; resize: vertical; line-height: 1.5; }
+.dv-form-actions { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; }
+
+/* ---------- Entry cards ---------- */
+.dv-entry { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px; position: relative; padding-left: 18px; overflow: hidden; }
+.dv-entry::before { content:""; position:absolute; left:0; top:0; bottom:0; width: 6px; background: var(--group); }
+.dv-entry-body { padding: 17px 18px 15px 4px; }
+.dv-entry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.dv-entry-title { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+.dv-entry-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+.dv-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; background: #F1ECDF; color: var(--ink-soft); }
+.dv-tag.date { background: var(--group-soft); color: var(--ink); }
+.dv-tag.level { background: #EFE3C8; color: #7A5A12; }
+.dv-entry-content { font-size: 13.5px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
+.dv-entry-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+.dv-entry-author { font-size: 11.5px; color: var(--ink-faint); }
+.dv-icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: transparent; display: flex; align-items: center; justify-content: center; color: var(--ink-soft); flex-shrink: 0; }
+.dv-icon-btn:hover { background: #F5F0E4; color: var(--ink); }
+.dv-icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-soft); }
+.dv-actionrow { display: flex; gap: 6px; flex-shrink: 0; }
+
+.dv-comment-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink-soft); background: none; border: none; }
+.dv-comment-toggle:hover { color: var(--group); }
+
+.dv-comments { padding: 4px 18px 16px 22px; border-top: 1px dashed var(--line); }
+.dv-comment { display: flex; gap: 10px; padding: 10px 0; }
+.dv-comment-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.dv-comment-avatar.method { background: var(--danger); }
+.dv-comment-body { flex: 1; background: #F7F3E9; border-radius: 12px; padding: 9px 12px; }
+.dv-comment-name { font-size: 11.5px; font-weight: 700; margin-bottom: 2px; display: flex; gap: 8px; align-items: baseline; }
+.dv-comment-name .role { font-weight: 600; color: var(--ink-faint); font-size: 10px; text-transform: uppercase; }
+.dv-comment-text { font-size: 13px; line-height: 1.5; }
+.dv-comment-form { display: flex; gap: 8px; margin-top: 6px; }
+.dv-comment-input { flex: 1; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line); font-size: 13px; background: #FCFAF4; }
+
+/* ---------- Settings (admin) ---------- */
+.dv-code-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 9px; }
+.dv-code-name { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.dv-code-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: #F1ECDF; padding: 5px 10px; border-radius: 8px; letter-spacing: 0.03em; }
+.dv-code-actions { display: flex; gap: 6px; }
+
+.dv-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 30px;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 14px 30px -10px rgba(0,0,0,0.4); z-index: 50;
+}
+
+.dv-modal-backdrop { position: fixed; inset: 0; background: rgba(35,36,31,0.45); display:flex; align-items:center; justify-content:center; z-index: 40; padding: 20px; }
+.dv-modal { background: var(--paper); border-radius: 20px; padding: 26px; max-width: 480px; width: 100%; }
+
+@media (max-width: 860px) {
+  .dv-shell { flex-direction: column; }
+  .dv-sidebar { width: 100%; height: auto; position: sticky; top:0; flex-direction: row; overflow-x: auto; padding: 12px; align-items: center; border-right: none; border-bottom: 1px solid var(--line); }
+  .dv-side-brand { padding: 0 10px 0 4px; border-right: 1px solid var(--line); margin-right: 6px; }
+  .dv-side-foot { margin-top: 0; padding-top: 0; border-top: none; display: flex; align-items: center; gap: 8px; margin-left: 6px; }
+  .dv-side-user { margin-bottom: 0; }
+  .dv-tab { white-space: nowrap; border-radius: 30px !important; }
+  .dv-tab.active::before { display: none; }
+  .dv-content { padding: 20px 16px 50px; }
+  .dv-topbar { padding: 14px 16px; }
+  .dv-statgrid { grid-template-columns: 1fr 1fr; }
+  .dv-form-grid, .dv-form-grid3 { grid-template-columns: 1fr; }
+}
+
+/* =======================================================
+   LANDING PAGE
+======================================================= */
+.lp {
+  --group: #2B5C6B;
+  background: var(--bg);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+.lp-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px clamp(20px, 5vw, 64px);
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(250,246,238,0.86); backdrop-filter: blur(8px);
+  border-bottom: 1px solid transparent;
+}
+.lp-nav.scrolled { border-bottom-color: var(--line); }
+.lp-nav-brand { display: flex; align-items: center; gap: 10px; }
+.lp-nav-mark { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(150deg,#2B5C6B,#1c3f4a); color:#fff; display:flex;align-items:center;justify-content:center; font-weight:800; font-size:16px; }
+.lp-nav-title { font-size: 15.5px; font-weight: 700; }
+.lp-nav-links { display: flex; align-items: center; gap: 26px; }
+.lp-nav-link { font-size: 13px; font-weight: 700; color: var(--ink-soft); background:none; border:none; }
+.lp-nav-link:hover { color: var(--ink); }
+
+.lp-hero { padding: clamp(50px, 9vw, 96px) clamp(20px, 5vw, 64px) clamp(30px,6vw,60px); display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center; max-width: 1280px; margin: 0 auto; }
+.lp-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 7px 14px 7px 11px; border-radius: 30px; margin-bottom: 22px; }
+.lp-h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.06; font-weight: 700; margin: 0 0 20px; letter-spacing: -0.015em; }
+.lp-h1 em { font-style: normal; color: var(--accent); position: relative; }
+.lp-sub { font-size: 16.5px; color: var(--ink-soft); line-height: 1.65; max-width: 480px; margin-bottom: 30px; }
+.lp-cta-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.lp-btn { border: none; border-radius: 13px; padding: 15px 24px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 9px; }
+.lp-btn-primary { background: var(--ink); color: #fff; }
+.lp-btn-primary:hover { background: #3a3b33; }
+.lp-btn-text { background: none; color: var(--ink); font-weight: 700; font-size: 14px; border-bottom: 2px solid var(--line); border-radius: 0; padding: 6px 2px; }
+.lp-btn-text:hover { border-color: var(--ink); }
+.lp-trust { margin-top: 34px; display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--ink-faint); font-weight: 700; }
+.lp-trust-dots { display: flex; }
+.lp-trust-dots span { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--paper); margin-left: -5px; }
+.lp-trust-dots span:first-child { margin-left: 0; }
+
+/* hero visual: stacked mock entry cards */
+.lp-hero-visual { position: relative; height: 380px; }
+.lp-mockcard { position: absolute; width: 258px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px 20px; box-shadow: 0 24px 50px -22px rgba(35,36,31,0.28); }
+.lp-mockcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 14px 0 0 14px; }
+.lp-mockcard .mc-tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 20px; margin-bottom: 9px; }
+.lp-mockcard .mc-title { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+.lp-mockcard .mc-line { height: 7px; border-radius: 4px; background: #EEE8D9; margin-bottom: 6px; }
+.lp-mockcard .mc-foot { display:flex; justify-content: space-between; align-items:center; margin-top:10px; padding-top:9px; border-top:1px dashed var(--line); font-size: 10px; color: var(--ink-faint); font-weight: 700; }
+.lp-mc-1 { top: 6px; left: 6px; transform: rotate(-6deg); z-index: 1; }
+.lp-mc-1::before { background: #4A5B8C; }
+.lp-mc-1 .mc-tag { background: #E7E9F2; color: #4A5B8C; }
+.lp-mc-2 { top: 108px; left: 128px; transform: rotate(4deg); z-index: 2; }
+.lp-mc-2::before { background: #B9832A; }
+.lp-mc-2 .mc-tag { background: #F5EAD3; color: #8a5f14; }
+.lp-mc-3 { top: 224px; left: 22px; transform: rotate(-2.5deg); z-index: 3; }
+.lp-mc-3::before { background: #3F7859; }
+.lp-mc-3 .mc-tag { background: #E1EEE6; color: #3F7859; }
+.lp-badge-float {
+  position: absolute; top: 18px; right: 6px; z-index: 4;
+  background: var(--ink); color: #fff; border-radius: 14px; padding: 12px 15px;
+  font-size: 11.5px; font-weight: 700; box-shadow: 0 18px 30px -14px rgba(0,0,0,0.5);
+  display: flex; align-items: center; gap: 8px; transform: rotate(3deg);
+}
+
+.lp-section { max-width: 1180px; margin: 0 auto; padding: 70px clamp(20px, 5vw, 64px); }
+.lp-section-head { max-width: 620px; margin-bottom: 40px; }
+.lp-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.lp-h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 700; margin: 0 0 10px; letter-spacing: -0.01em; }
+.lp-p { font-size: 14.5px; color: var(--ink-soft); line-height: 1.6; }
+
+.lp-feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.lp-feature { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 22px; position: relative; overflow: hidden; transition: border-color .15s, transform .15s; }
+.lp-feature:hover { border-color: var(--fc, var(--accent)); transform: translateY(-3px); }
+.lp-feature::before { content: ""; position: absolute; left:0; top:0; bottom:0; width: 4px; background: var(--fc, var(--accent)); }
+.lp-feature-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--fc-soft, var(--accent-soft)); color: var(--fc, var(--accent)); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.lp-feature-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.lp-feature-desc { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+
+.lp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: lp-step; }
+.lp-step { position: relative; padding-top: 8px; }
+.lp-step-num { font-family: 'Unbounded', sans-serif; font-size: 34px; font-weight: 700; color: var(--line); margin-bottom: 10px; line-height: 1; }
+.lp-step-title { font-size: 15.5px; font-weight: 700; margin-bottom: 7px; }
+.lp-step-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.55; max-width: 260px; }
+.lp-step-arrow { position: absolute; top: 20px; right: -28px; color: var(--ink-faint); display: none; }
+
+.lp-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.lp-role-card { border: 1.5px solid var(--line); border-radius: 18px; padding: 26px; background: var(--paper); }
+.lp-role-card.method { background: #23241F; color: #fff; border-color: #23241F; }
+.lp-role-head { display: flex; align-items: center; gap: 11px; margin-bottom: 16px; }
+.lp-role-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.lp-role-card.method .lp-role-avatar { background: rgba(255,255,255,0.14); color: #fff; }
+.lp-role-name { font-size: 16px; font-weight: 700; }
+.lp-role-tag { font-size: 11.5px; opacity: 0.65; }
+.lp-role-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lp-role-list li { display: flex; gap: 9px; font-size: 13px; line-height: 1.5; align-items: flex-start; }
+.lp-role-list li svg { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
+.lp-role-card.method .lp-role-list li svg { color: #E7C878; }
+
+.lp-groups-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.lp-group-chip { flex: 1; min-width: 190px; border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: var(--paper); position: relative; overflow: hidden; }
+.lp-group-chip::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background: var(--gc); }
+.lp-group-dotlg { width: 12px; height: 12px; border-radius: 50%; background: var(--gc); margin-bottom: 12px; }
+.lp-group-name { font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+.lp-group-age { font-size: 12px; color: var(--ink-soft); }
+
+.lp-cta-band { max-width: 1180px; margin: 10px auto 0; padding: 0 clamp(20px,5vw,64px) 90px; }
+.lp-cta-inner { background: #23241F; border-radius: 24px; padding: clamp(36px,6vw,60px); text-align: center; position: relative; overflow: hidden; }
+.lp-cta-inner::before { content:""; position:absolute; top:-80px; left:-60px; width:220px; height:220px; border-radius:50%; background: radial-gradient(circle, #4A5B8C, transparent 70%); opacity: .5; }
+.lp-cta-inner::after { content:""; position:absolute; bottom:-90px; right:-60px; width:240px; height:240px; border-radius:50%; background: radial-gradient(circle, #A14B6B, transparent 70%); opacity: .5; }
+.lp-cta-title { position: relative; font-size: clamp(22px,3vw,30px); font-weight: 700; color: #fff; margin: 0 0 12px; }
+.lp-cta-sub { position: relative; font-size: 14px; color: rgba(255,255,255,0.65); margin-bottom: 26px; }
+.lp-cta-inner .lp-btn-primary { position: relative; background: #fff; color: #23241F; }
+.lp-cta-inner .lp-btn-primary:hover { background: #F1ECDF; }
+
+.lp-footer { border-top: 1px solid var(--line); padding: 26px clamp(20px,5vw,64px); display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-faint); }
+.lp-footer-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink-soft); }
+
+@media (max-width: 900px) {
+  .lp-hero { grid-template-columns: 1fr; }
+  .lp-hero-visual { height: 300px; margin-top: 10px; }
+  .lp-feature-grid { grid-template-columns: 1fr 1fr; }
+  .lp-steps { grid-template-columns: 1fr; }
+  .lp-roles { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .lp-feature-grid { grid-template-columns: 1fr; }
+  .lp-nav-links { display: none; }
+  .lp-footer { flex-direction: column; gap: 8px; text-align: center; }
+}
+
+</style>
+</head>
+<body>
+<div id="app" class="dv-root"></div>
+<script>
+'use strict';
+
+/* =========================================================
+   Тогтмолууд / Constants
+========================================================= */
+var GROUPS = [
+  { id: "axlah",   name: "Ахлах бүлэг",   age: "5–6 нас", color: "#4A5B8C" },
+  { id: "beltgel", name: "Бэлтгэл бүлэг", age: "5 нас",   color: "#3F7859" },
+  { id: "dund",    name: "Дунд бүлэг",    age: "4–5 нас", color: "#B9832A" },
+  { id: "baga",    name: "Бага бүлэг",    age: "3–4 нас", color: "#A14B6B" },
+];
+
+var DEFAULT_CODES = {
+  axlah: "AXLAH-2025",
+  beltgel: "BELTGEL-2025",
+  dund: "DUND-2025",
+  baga: "BAGA-2025",
+  argazuich: "METHOD-2025",
+};
+
+var DIRECTIONS = [
+  "Нийгэм-сэтгэл хөдлөл", "Хөдөлгөөн, эрүүл мэнд", "Хэл яриа", "Математик",
+  "Байгаль, нийгмийн орчин", "Зураг, урлал", "Хөгжим",
+];
+
+var LEVELS = ["I түвшин", "II түвшин", "III түвшин", "IV түвшин"];
+
+var SECTIONS = [
+  { id: "plans",        label: "Төлөвлөгөө",          desc: "Өдөр тутмын болон долоо хоногийн төлөвлөлт", icon: "calendar", fc: "#4A5B8C", soft: "#E7E9F2" },
+  { id: "exercises",    label: "Дасгал",              desc: "Хичээл, дасгал, бэлтгэсэн үйл ажиллагаа",     icon: "dumbbell", fc: "#B9832A", soft: "#F5EAD3" },
+  { id: "observations", label: "Ажиглалт, тэмдэглэл", desc: "Хүүхдийн хөгжлийн явцын ажиглалт",            icon: "book",     fc: "#3F7859", soft: "#E1EEE6" },
+  { id: "assessments",  label: "Үнэлгээ",             desc: "Суралцахуйн үр дүнгийн үнэлгээ",              icon: "clipboard",fc: "#A14B6B", soft: "#F3E3EA" },
+  { id: "adjustments",  label: "Тохируулга",          desc: "Үйл ажиллагааны тохируулга",                  icon: "sliders",  fc: "#2B5C6B", soft: "#E4EEEF" },
+  { id: "analysis",     label: "Анализ, дүгнэлт",     desc: "Шинжилгээ, ерөнхий дүгнэлт",                  icon: "chart",    fc: "#6B4A8C", soft: "#ECE4F2" },
+];
+
+var STEPS = [
+  { title: "Кодоороо нэвтэрнэ", desc: "Бүлгийн багш эсвэл арга зүйч өөрийн кодоор нэг товшилтоор нэвтэрнэ." },
+  { title: "Өдөр тутмаа хөтөлнө", desc: "Төлөвлөгөө, дасгал, ажиглалт, үнэлгээгээ 6 хэсэгт цэгцтэй бичнэ." },
+  { title: "Хамтран хөгжинө", desc: "Арга зүйч санал бичиж, багш шууд хариулж, хамтдаа сайжруулна." },
+];
+
+var PLACEHOLDERS = {
+  plans: "Энэ өдрийн/долоо хоногийн зорилго, үйл ажиллагааны төлөвлөлтөө бичнэ үү…",
+  exercises: "Дасгал, хичээлийн зорилго, явц, хэрэглэгдэхүүнээ тэмдэглэнэ үү…",
+  observations: "Хүүхэд/бүлгийн талаарх ажиглалтаа дэлгэрэнгүй бичнэ үү…",
+  assessments: "Суралцахуйн үр дүн, чадамжийн үнэлгээгээ бичнэ үү…",
+  adjustments: "Юуг, ямар шалтгаанаар хэрхэн тохируулсан талаараа бичнэ үү…",
+  analysis: "Ажиглалт, үр дүнд үндэслэн хийсэн шинжилгээ, дүгнэлтээ бичнэ үү…",
+};
+
+/* =========================================================
+   SVG дүрсүүд
+========================================================= */
+var ICON = {
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/>',
+  calendar: '<rect x="3" y="5" width="14" height="16" rx="2"/><path d="M8 3v4M14 3v4M3 10h14"/><circle cx="18" cy="17" r="4.3"/><path d="M18 15.3V17l1.3 1"/>',
+  dumbbell: '<rect x="1.5" y="9" width="3" height="6" rx="1"/><rect x="19.5" y="9" width="3" height="6" rx="1"/><line x1="4.5" y1="12" x2="19.5" y2="12"/><line x1="7" y1="10" x2="7" y2="14"/><line x1="17" y1="10" x2="17" y2="14"/>',
+  book: '<path d="M2 5.5c3-1.6 6-1.6 9 0v14c-3-1.6-6-1.6-9 0v-14Z"/><path d="M22 5.5c-3-1.6-6-1.6-9 0v14c3-1.6 6-1.6 9 0v-14Z"/>',
+  clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><polyline points="9,13 11,15 15,10"/>',
+  sliders: '<line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="16" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2"/>',
+  chart: '<polyline points="4,19 4,5"/><polyline points="4,19 20,19"/><polyline points="6,15 10,10 14,13 19,6"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  x: '<line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/>',
+  message: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  trash: '<polyline points="3,6 5,6 21,6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+  pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  key: '<circle cx="8" cy="14.5" r="4"/><path d="M10.8 11.7 20 2.5"/><path d="M17 5.5l2 2"/><path d="M14 8.5l2 2"/>',
+  refresh: '<polyline points="1,4 1,10 7,10"/><polyline points="23,20 23,14 17,14"/><path d="M20.5 9A9 9 0 0 0 4.6 5.6L1 10M23 14l-3.6 4.4A9 9 0 0 1 3.5 15"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  chevronRight: '<polyline points="9,6 15,12 9,18"/>',
+  chevronDown: '<polyline points="6,9 12,15 18,9"/>',
+  chevronLeft: '<polyline points="15,6 9,12 15,18"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M2.7 20c0-3.5 2.8-6.3 6.3-6.3S15.3 16.5 15.3 20"/><circle cx="17.5" cy="8.3" r="2.6"/><path d="M15.8 13.9c2.4.6 4.2 2.9 4.2 5.5"/>',
+  settings: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9 2 2 0 1 1-2.8 2.8 1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3 2 2 0 1 1-2.8-2.8 1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9 2 2 0 1 1 2.8-2.8 1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1.6 1 1.7 1.7 0 0 0 1.9-.3 2 2 0 1 1 2.8 2.8 1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+  eye: '<path d="M1.5 12s4-7.3 10.5-7.3S22.5 12 22.5 12s-4 7.3-10.5 7.3S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  check: '<polyline points="20,6 9,17 4,12"/>',
+  sparkles: '<path d="M12 3l1.6 4.6L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.4Z"/><path d="M19 15l.6 1.8L21.5 17.5l-1.9.7L19 20l-.6-1.8-1.9-.7 1.9-.7Z"/>',
+};
+function icon(name, size, cls) {
+  size = size || 16;
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="' + (cls || "") + '">' + (ICON[name] || "") + "</svg>";
+}
+
+/* =========================================================
+   Туслах функцууд
+========================================================= */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function fmtDate(iso) {
+  if (!iso) return "—";
+  var p = iso.split("-");
+  if (p.length < 3) return iso;
+  return p[0] + "." + p[1] + "." + p[2];
+}
+function groupOf(id) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === id) return GROUPS[i]; return null; }
+function initials(name) {
+  if (!name) return "??";
+  var parts = name.trim().split(/\s+/).slice(0, 2);
+  return parts.map(function (w) { return w[0]; }).join("").toUpperCase();
+}
+function sectionOf(id) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].id === id) return SECTIONS[i]; return null; }
+
+/* =========================================================
+   Хадгалалт (localStorage)
+========================================================= */
+var LS_PREFIX = "devter:";
+function lsGet(key, fallback) {
+  try {
+    var raw = window.localStorage.getItem(LS_PREFIX + key);
+    if (raw === null) return fallback;
+    return JSON.parse(raw);
+  } catch (e) { return fallback; }
+}
+function lsSet(key, value) {
+  try { window.localStorage.setItem(LS_PREFIX + key, JSON.stringify(value)); } catch (e) {}
+}
+function emptyEntries() {
+  return { plans: [], exercises: [], observations: [], assessments: [], adjustments: [], analysis: [] };
+}
+function ensureCodes() {
+  var c = lsGet("accessCodes", null);
+  if (!c) { c = Object.assign({}, DEFAULT_CODES); lsSet("accessCodes", c); }
+  else { c = Object.assign({}, DEFAULT_CODES, c); }
+  return c;
+}
+function saveCodes(c) { lsSet("accessCodes", c); }
+function ensureEntries(groupId) {
+  var d = lsGet("entries:" + groupId, null);
+  if (!d) { d = emptyEntries(); lsSet("entries:" + groupId, d); }
+  else { d = Object.assign(emptyEntries(), d); }
+  return d;
+}
+function saveEntries(groupId, data) { lsSet("entries:" + groupId, data); }
+function genCode(prefix) {
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
+  for (var i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return prefix + "-" + s;
+}
+
+/* =========================================================
+   Төлөв / State
+========================================================= */
+var state = {
+  codes: null,
+  session: null,          // { role: 'teacher'|'argazuich', groupId, name }
+  preAuth: "landing",     // "landing" | "login"
+  loginError: "",
+  showCodeHint: false,
+  activeTab: "home",
+  activeGroup: null,      // арга зүйчийн харж буй бүлэг
+  showSettings: false,
+  addingSection: null,    // sectionId | null
+  editingEntry: null,     // { section, id } | null
+  openComments: {},       // { "section:id": true }
+  confirmDelete: null,    // "section:id" | null
+  toast: null,
+  navScrolled: false,
+};
+var toastTimer = null;
+function showToast(msg) {
+  state.toast = msg;
+  render();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { state.toast = null; render(); }, 2200);
+}
+function key(section, id) { return section + ":" + id; }
+
+/* =========================================================
+   Рэндэр — Landing
+========================================================= */
+function landingHtml() {
+  var trustDots = GROUPS.map(function (g) {
+    return '<span style="background:' + g.color + '"></span>';
+  }).join("");
+
+  var featureCards = SECTIONS.map(function (s) {
+    return (
+      '<div class="lp-feature" style="--fc:' + s.fc + ';--fc-soft:' + s.soft + '">' +
+        '<div class="lp-feature-icon">' + icon(s.icon, 19) + "</div>" +
+        '<div class="lp-feature-title">' + esc(s.label) + "</div>" +
+        '<div class="lp-feature-desc">' + esc(s.desc) + "</div>" +
+      "</div>"
+    );
+  }).join("");
+
+  var stepCards = STEPS.map(function (s, i) {
+    return (
+      '<div class="lp-step">' +
+        '<div class="lp-step-num">' + String(i + 1).padStart(2, "0") + "</div>" +
+        '<div class="lp-step-title">' + esc(s.title) + "</div>" +
+        '<div class="lp-step-desc">' + esc(s.desc) + "</div>" +
+      "</div>"
+    );
+  }).join("");
+
+  var groupChips = GROUPS.map(function (g) {
+    return (
+      '<div class="lp-group-chip" style="--gc:' + g.color + '">' +
+        '<div class="lp-group-dotlg"></div>' +
+        '<div class="lp-group-name">' + esc(g.name) + "</div>" +
+        '<div class="lp-group-age">' + esc(g.age) + "</div>" +
+      "</div>"
+    );
+  }).join("");
+
+  return (
+    '<div class="lp dv-root">' +
+      '<div class="lp-nav ' + (state.navScrolled ? "scrolled" : "") + '">' +
+        '<div class="lp-nav-brand"><div class="lp-nav-mark dv-display">Д</div><div class="lp-nav-title dv-display">Дэвтэр</div></div>' +
+        '<div class="lp-nav-links">' +
+          '<button class="lp-nav-link" data-action="scroll" data-target="features">Боломжууд</button>' +
+          '<button class="lp-nav-link" data-action="scroll" data-target="how">Хэрхэн ажилладаг</button>' +
+          '<button class="lp-nav-link" data-action="scroll" data-target="roles">Эрхийн түвшин</button>' +
+          '<button class="dv-btn dv-btn-primary dv-btn-sm" data-action="enter-login">' + icon("key", 14) + " Нэвтрэх</button>" +
+        "</div>" +
+      "</div>" +
+
+      '<section class="lp-hero">' +
+        "<div>" +
+          '<div class="lp-eyebrow">' + icon("sparkles", 13) + " Сургуулийн өмнөх боловсрол</div>" +
+          '<h1 class="lp-h1 dv-display">Багш, арга зүйчийн хамтын <em>ажлын дэвтэр</em></h1>' +
+          '<p class="lp-sub">Төлөвлөгөө, дасгал, ажиглалт, үнэлгээ, тохируулга, дүгнэлтээ бүлэг тус бүрээр нэг дэвтэрт хөтөлж, арга зүйчийн саналыг шууд хүлээн авах цэгцтэй систем.</p>' +
+          '<div class="lp-cta-row">' +
+            '<button class="lp-btn lp-btn-primary" data-action="enter-login">' + icon("key", 17) + " Нэвтрэх</button>" +
+            '<button class="lp-btn lp-btn-text" data-action="scroll" data-target="features">Юу хийдэг вэ?</button>' +
+          "</div>" +
+          '<div class="lp-trust"><div class="lp-trust-dots">' + trustDots + "</div>4 бүлэг · 6 ажлын хэсэг · хязгааргүй хамтын ажиллагаа</div>" +
+        "</div>" +
+        '<div class="lp-hero-visual">' +
+          '<div class="lp-mockcard lp-mc-1"><span class="mc-tag">Хэл яриа</span><div class="mc-title">Ярианы дасгал — өглөөний тойрог</div><div class="mc-line" style="width:88%"></div><div class="mc-line" style="width:62%"></div><div class="mc-foot"><span>Бичсэн: Б.Туяа</span><span>2 сэтгэгдэл</span></div></div>' +
+          '<div class="lp-mockcard lp-mc-2"><span class="mc-tag">III түвшин</span><div class="mc-title">Батын хөгжлийн үнэлгээ</div><div class="mc-line" style="width:80%"></div><div class="mc-line" style="width:50%"></div><div class="mc-foot"><span>Ахлах бүлэг</span><span>08.12</span></div></div>' +
+          '<div class="lp-mockcard lp-mc-3"><span class="mc-tag">Ажиглалт</span><div class="mc-title">Өвлийн улирал — байгалийн ажиглалт</div><div class="mc-line" style="width:92%"></div><div class="mc-line" style="width:70%"></div><div class="mc-foot"><span>Бэлтгэл бүлэг</span><span>08.11</span></div></div>' +
+          '<div class="lp-badge-float">' + icon("check", 14) + " Хадгалагдлаа</div>" +
+        "</div>" +
+      "</section>" +
+
+      '<section class="lp-section" id="features">' +
+        '<div class="lp-section-head"><div class="lp-kicker">Боломжууд</div><h2 class="lp-h2 dv-display">Ажлын өдрийг 6 хэсэгт цэгцэлнэ</h2><p class="lp-p">Сургалтын хөтөлбөрийн зорилтуудтай нийцсэн, өдөр тутам ашиглах шаардлагатай бүх хэсэг нэг дор.</p></div>' +
+        '<div class="lp-feature-grid">' + featureCards + "</div>" +
+      "</section>" +
+
+      '<section class="lp-section" id="how" style="padding-top:0">' +
+        '<div class="lp-section-head"><div class="lp-kicker">Хэрхэн ажилладаг вэ</div><h2 class="lp-h2 dv-display">Гурван энгийн алхам</h2></div>' +
+        '<div class="lp-steps">' + stepCards + "</div>" +
+      "</section>" +
+
+      '<section class="lp-section" id="roles" style="padding-top:0">' +
+        '<div class="lp-section-head"><div class="lp-kicker">Эрхийн түвшин</div><h2 class="lp-h2 dv-display">Хэн юу хийж чадах вэ</h2><p class="lp-p">Бүлгийн багш болон арга зүйчийн үүрэг тодорхой хуваарилагдсан тул мэдээлэл цэгцтэй хадгалагдана.</p></div>' +
+        '<div class="lp-roles">' +
+          '<div class="lp-role-card"><div class="lp-role-head"><div class="lp-role-avatar">' + icon("users", 17) + '</div><div><div class="lp-role-name">Бүлгийн багш</div><div class="lp-role-tag">Бүлгийн кодоор нэвтэрнэ</div></div></div>' +
+            '<ul class="lp-role-list">' +
+              "<li>" + icon("check", 15) + " Өөрийн бүлгийн 6 хэсэгт бичлэг нэмэх, засах, устгах</li>" +
+              "<li>" + icon("check", 15) + " Үнэлгээгээ бүрэн эрхтэйгээр удирдах</li>" +
+              "<li>" + icon("check", 15) + " Арга зүйчийн саналд шууд хариу бичих</li>" +
+              "<li>" + icon("check", 15) + " Нүүр хуудаснаас өөрийн ахицыг хянах</li>" +
+            "</ul></div>" +
+          '<div class="lp-role-card method"><div class="lp-role-head"><div class="lp-role-avatar">' + icon("eye", 17) + '</div><div><div class="lp-role-name">Арга зүйч</div><div class="lp-role-tag">Ганц кодоор бүх бүлэгт нэвтэрнэ</div></div></div>' +
+            '<ul class="lp-role-list">' +
+              "<li>" + icon("check", 15) + " 4 бүлгийн ерөнхий тойм, статистикийг нэг дороос харах</li>" +
+              "<li>" + icon("check", 15) + " Бүлэг бүрийн бичлэг дээр санал, зөвлөмж үлдээх</li>" +
+              "<li>" + icon("check", 15) + " Агуулгыг өөрчлөхгүйгээр хянах (зөвхөн хараад, сэтгэгдэл бичих)</li>" +
+              "<li>" + icon("check", 15) + " Бүлгүүдийн нэвтрэх кодыг удирдах, шинэчлэх</li>" +
+            "</ul></div>" +
+        "</div>" +
+      "</section>" +
+
+      '<section class="lp-section" id="groups" style="padding-top:0">' +
+        '<div class="lp-section-head"><div class="lp-kicker">Бүлгүүд</div><h2 class="lp-h2 dv-display">Дөрвөн бүлэг, дөрвөн өнгө</h2></div>' +
+        '<div class="lp-groups-row">' + groupChips + "</div>" +
+      "</section>" +
+
+      '<div class="lp-cta-band"><div class="lp-cta-inner">' +
+        '<h2 class="lp-cta-title dv-display">Өнөөдрөөс эхэлье</h2>' +
+        '<p class="lp-cta-sub">Кодоо аваад, эхний бичлэгээ хийхэд хоёр минут ч хүрэхгүй.</p>' +
+        '<button class="lp-btn lp-btn-primary" data-action="enter-login">' + icon("key", 17) + " Нэвтрэх</button>" +
+      "</div></div>" +
+
+      '<footer class="lp-footer">' +
+        '<div class="lp-footer-brand"><div class="dv-brand-mark dv-display" style="width:24px;height:24px;font-size:12px;border-radius:7px">Д</div>Дэвтэр</div>' +
+        "<div>Цэцэрлэгийн бүлгийн ажлын систем · Сургуулийн өмнөх боловсролын сургалтын хөтөлбөрт нийцүүлэв</div>" +
+      "</footer>" +
+    "</div>"
+  );
+}
+
+/* =========================================================
+   Рэндэр — Login
+========================================================= */
+function loginHtml() {
+  var hintRows = '<div class="dv-hint-row"><span>Туршилтын код (бүх бүлэгт нэвтэрнэ)</span><b>1234</b></div>' +
+    GROUPS.map(function (g) {
+      return '<div class="dv-hint-row"><span>' + esc(g.name) + "</span><b>" + esc(state.codes[g.id]) + "</b></div>";
+    }).join("") + '<div class="dv-hint-row"><span>Арга зүйч</span><b>' + esc(state.codes.argazuich) + "</b></div>";
+
+  return (
+    '<div class="dv-root">' +
+      '<div class="dv-login-wrap"><div class="dv-login-card">' +
+        '<button class="dv-hint-toggle" style="margin-top:0;margin-bottom:14px" data-action="back-landing">' + icon("chevronLeft", 13) + " Нүүр хуудас руу буцах</button>" +
+        '<div class="dv-brand"><div class="dv-brand-mark dv-display">Д</div><div><div class="dv-brand-title">Дэвтэр</div><div class="dv-brand-sub">Цэцэрлэгийн бүлгийн ажлын систем</div></div></div>' +
+        '<h1 class="dv-login-h1 dv-display">Нэвтрэх</h1>' +
+        '<p class="dv-login-p">Бүлгийн код эсвэл арга зүйчийн кодоо оруулж, төлөвлөгөө, дасгал, ажиглалт, үнэлгээгээ нэг дэвтэрт хөтөлнө үү.</p>' +
+        (state.loginError ? '<div class="dv-error">' + esc(state.loginError) + "</div>" : "") +
+        '<form data-action="submit-login">' +
+          '<div class="dv-field"><label class="dv-label">Нэвтрэх код</label><input class="dv-input dv-mono" name="code" placeholder="ЖИШЭЭ: AXLAH-2025" autofocus autocomplete="off"></div>' +
+          '<div class="dv-field"><label class="dv-label">Таны нэр (сонголтоор)</label><input class="dv-input" name="name" placeholder="Ж: Б.Оюунчимэг" autocomplete="off"></div>' +
+          '<button class="dv-btn dv-btn-primary" type="submit">' + icon("key", 17) + " Нэвтрэх</button>" +
+        "</form>" +
+        '<button class="dv-hint-toggle" data-action="toggle-hint" type="button">' + icon(state.showCodeHint ? "chevronDown" : "chevronRight", 13) + " Одоогийн кодуудыг харах</button>" +
+        (state.showCodeHint ? '<div class="dv-hint-box">' + hintRows + "</div>" : "") +
+        '<p style="font-size:11px;color:var(--ink-faint);margin-top:16px;line-height:1.5">Санамж: систем дэх бүх бичлэг, тэмдэглэл нь энэ хөтчийн санах ойд (localStorage) хадгалагдана.</p>' +
+      "</div></div>" +
+    "</div>"
+  );
+}
+
+/* =========================================================
+   Рэндэр — App shell (нэвтэрсний дараа)
+========================================================= */
+function currentGroupId() {
+  if (!state.session) return null;
+  return state.session.role === "teacher" ? state.session.groupId : state.activeGroup;
+}
+function getCounts(groupId) {
+  var d = groupId ? ensureEntries(groupId) : emptyEntries();
+  var counts = {};
+  SECTIONS.forEach(function (s) { counts[s.id] = (d[s.id] || []).length; });
+  return counts;
+}
+
+function shellHtml() {
+  var isMethod = state.session.role === "argazuich";
+  var gid = currentGroupId();
+  var viewingGroup = groupOf(gid);
+  var groupColor = viewingGroup ? viewingGroup.color : "#2B5C6B";
+  var counts = getCounts(gid);
+
+  var sidebarItems = [{ id: "home", label: "Нүүр хуудас", icon: "home" }].concat(
+    SECTIONS.map(function (s) { return { id: s.id, label: s.label, icon: s.icon }; })
+  );
+  var sidebarLocked = isMethod && !state.activeGroup;
+
+  var tabsHtml = sidebarItems.map(function (it) {
+    var active = (sidebarLocked ? "home" : state.activeTab) === it.id;
+    var countBadge = it.id === "home"
+      ? '<span class="dv-tab-dot"></span>'
+      : '<span class="dv-tab-count">' + (counts[it.id] || 0) + "</span>";
+    return (
+      '<button class="dv-tab ' + (active ? "active" : "") + '" data-action="nav-tab" data-tab="' + it.id + '">' +
+        icon(it.icon, 17) + "<span>" + esc(it.label) + "</span>" + countBadge +
+      "</button>"
+    );
+  }).join("");
+
+  var sidebar =
+    '<aside class="dv-sidebar">' +
+      '<div class="dv-side-brand"><div class="dv-side-mark dv-display">Д</div><div><div class="dv-side-title dv-display">Дэвтэр</div><div class="dv-side-sub">' + (isMethod ? "Арга зүйчийн самбар" : "Багшийн самбар") + "</div></div></div>" +
+      tabsHtml +
+      '<div class="dv-side-foot">' +
+        '<div class="dv-side-user"><div class="dv-side-avatar" style="background:' + groupColor + '">' + esc(initials(state.session.name)) + '</div><div><div class="dv-side-uname">' + esc(state.session.name) + '</div><div class="dv-side-urole">' + (isMethod ? "Арга зүйч" : "Бүлгийн багш") + "</div></div></div>" +
+        '<button class="dv-logout" data-action="logout">' + icon("logout", 14) + " Гарах</button>" +
+      "</div>" +
+    "</aside>";
+
+  var headerTitle = "Нүүр хуудас";
+  if (state.activeTab !== "home" && !sidebarLocked) {
+    var sec = sectionOf(state.activeTab);
+    if (sec) headerTitle = sec.label;
+  } else if (isMethod && !state.activeGroup) {
+    headerTitle = "Ерөнхий тойм";
+  }
+
+  var topbar =
+    '<div class="dv-topbar">' +
+      '<div><div class="dv-topbar-eyebrow">' + (isMethod ? "Арга зүйч" : "Бүлгийн багш") + '</div><div class="dv-topbar-h1 dv-display">' + esc(headerTitle) + "</div></div>" +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+        (viewingGroup ? '<div class="dv-groupchip"><span class="dv-groupdot"></span>' + esc(viewingGroup.name) + "</div>" : "") +
+        (isMethod ? '<button class="dv-btn dv-btn-ghost dv-btn-sm" data-action="toggle-settings">' + icon("settings", 14) + " Кодууд</button>" : "") +
+      "</div>" +
+    "</div>";
+
+  var pillRow = "";
+  if (isMethod) {
+    pillRow = '<div class="dv-pillrow">' +
+      '<button class="dv-pill ' + (!state.activeGroup ? "active" : "") + '" data-action="switch-group" data-group="">' + icon("users", 13) + " Ерөнхий тойм</button>" +
+      GROUPS.map(function (g) {
+        return '<button class="dv-pill ' + (state.activeGroup === g.id ? "active" : "") + '" data-action="switch-group" data-group="' + g.id + '"><span class="dv-pilldot" style="background:' + g.color + '"></span>' + esc(g.name) + "</button>";
+      }).join("") +
+    "</div>";
+  }
+
+  var settingsHtml = (state.showSettings && isMethod) ? adminCodesHtml() : "";
+
+  var body;
+  if (isMethod && !state.activeGroup) {
+    body = methodOverviewHtml();
+  } else if (state.activeTab === "home") {
+    body = homeHtml(gid);
+  } else {
+    body = sectionHtml(state.activeTab, gid);
+  }
+
+  var toastHtml = state.toast ? '<div class="dv-toast">' + icon("check", 14) + " " + esc(state.toast) + "</div>" : "";
+
+  return (
+    '<div class="dv-root" style="--group:' + groupColor + ';--group-soft:' + groupColor + '1a">' +
+      '<div class="dv-shell">' + sidebar +
+        '<div class="dv-main">' + topbar +
+          '<div class="dv-content">' + pillRow + settingsHtml + body + "</div>" +
+        "</div>" +
+      "</div>" +
+      toastHtml +
+    "</div>"
+  );
+}
+
+function adminCodesHtml() {
+  var rows = GROUPS.map(function (g) {
+    return (
+      '<div class="dv-code-row"><div class="dv-code-name"><span style="width:8px;height:8px;border-radius:99px;background:' + g.color + ';display:inline-block"></span>' + esc(g.name) + "</div>" +
+      '<div class="dv-code-actions"><span class="dv-code-val">' + esc(state.codes[g.id]) + "</span>" +
+        '<button class="dv-icon-btn" data-action="copy-code" data-role="' + g.id + '" title="Хуулах">' + icon("copy", 13) + "</button>" +
+        '<button class="dv-icon-btn" data-action="regen-code" data-role="' + g.id + '" title="Шинэчлэх">' + icon("refresh", 13) + "</button>" +
+      "</div></div>"
+    );
+  }).join("");
+  return (
+    '<div class="dv-panel">' +
+      '<div class="dv-panel-h">' + icon("settings", 16) + " Нэвтрэх кодын удирдлага</div>" +
+      rows +
+      '<div class="dv-code-row"><div class="dv-code-name"><span style="width:8px;height:8px;border-radius:99px;background:var(--ink);display:inline-block"></span>Арга зүйч</div>' +
+      '<div class="dv-code-actions"><span class="dv-code-val">' + esc(state.codes.argazuich) + "</span>" +
+        '<button class="dv-icon-btn" data-action="copy-code" data-role="argazuich" title="Хуулах">' + icon("copy", 13) + "</button>" +
+        '<button class="dv-icon-btn" data-action="regen-code" data-role="argazuich" title="Шинэчлэх">' + icon("refresh", 13) + "</button>" +
+      "</div></div>" +
+      '<p style="font-size:12px;color:var(--ink-faint);margin-top:10px">Код шинэчлэхэд тухайн бүлгийн багш шинэ кодоор дахин нэвтрэх шаардлагатай болно.</p>' +
+    "</div>"
+  );
+}
+
+function methodOverviewHtml() {
+  var rows = "", totalEntries = 0, totalComments = 0;
+  var perGroup = GROUPS.map(function (g) {
+    var d = ensureEntries(g.id);
+    var counts = {}, total = 0, comments = 0;
+    SECTIONS.forEach(function (s) {
+      var arr = d[s.id] || [];
+      counts[s.id] = arr.length; total += arr.length;
+      arr.forEach(function (e) { comments += (e.comments || []).length; });
+    });
+    totalEntries += total; totalComments += comments;
+    return { g: g, counts: counts, total: total, comments: comments };
+  });
+  rows = perGroup.map(function (row) {
+    var tds = SECTIONS.map(function (s) { return '<td><span class="dv-num-badge">' + row.counts[s.id] + "</span></td>"; }).join("");
+    return (
+      "<tr><td style=\"font-weight:700\"><span style=\"display:inline-flex;align-items:center;gap:7px\"><span style=\"width:8px;height:8px;border-radius:99px;background:" + row.g.color + ";display:inline-block\"></span>" + esc(row.g.name) + "</span></td>" +
+      tds +
+      '<td><button class="dv-btn dv-btn-ghost dv-btn-sm" data-action="switch-group" data-group="' + row.g.id + '">Нээх ' + icon("chevronRight", 13) + "</button></td></tr>"
+    );
+  }).join("");
+
+  var headCols = SECTIONS.map(function (s) { return "<th>" + esc(s.label) + "</th>"; }).join("");
+
+  return (
+    '<div><div class="dv-hero">' +
+      '<div class="dv-hero-eyebrow">' + icon("sparkles", 13) + " Арга зүйчийн тойм</div>" +
+      '<h1 class="dv-hero-h1 dv-display">Бүх бүлгийн ерөнхий байдал</h1>' +
+      '<p class="dv-hero-p">Дөрвөн бүлгийн бичлэгийг нэг дороос хянаж, шаардлагатай тохиолдолд санал, зөвлөмжөө үлдээгээрэй.</p>' +
+    "</div>" +
+    '<div class="dv-statgrid">' +
+      '<div class="dv-statcard" style="cursor:default"><div class="dv-statnum">' + GROUPS.length + '</div><div class="dv-statlabel">Идэвхтэй бүлэг</div></div>' +
+      '<div class="dv-statcard" style="cursor:default"><div class="dv-statnum">' + totalEntries + '</div><div class="dv-statlabel">Нийт бичлэг</div></div>' +
+      '<div class="dv-statcard" style="cursor:default"><div class="dv-statnum">' + totalComments + '</div><div class="dv-statlabel">Нийт сэтгэгдэл</div></div>' +
+    "</div>" +
+    '<div class="dv-panel"><div class="dv-panel-h">' + icon("users", 16) + " Бүлэг тус бүрийн байдал</div>" +
+      '<table class="dv-overview-table"><thead><tr><th>Бүлэг</th>' + headCols + "<th>Үйлдэл</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+    "</div></div>"
+  );
+}
+
+function homeHtml(groupId) {
+  var g = groupOf(groupId);
+  var d = ensureEntries(groupId);
+  var counts = getCounts(groupId);
+
+  var statCards = SECTIONS.map(function (s) {
+    return '<div class="dv-statcard" data-action="nav-tab" data-tab="' + s.id + '"><div class="dv-statnum">' + (counts[s.id] || 0) + '</div><div class="dv-statlabel">' + esc(s.label) + "</div></div>";
+  }).join("");
+
+  var feed = [];
+  SECTIONS.forEach(function (s) {
+    (d[s.id] || []).forEach(function (e) {
+      feed.push({ e: e, sec: s });
+    });
+  });
+  feed.sort(function (a, b) { return (b.e.createdAt || 0) - (a.e.createdAt || 0); });
+  feed = feed.slice(0, 6);
+
+  var feedHtml = feed.length === 0
+    ? '<div class="dv-empty">Одоогоор бичлэг байхгүй байна. Хэсгүүд рүү орж эхлүүлээрэй.</div>'
+    : feed.map(function (f) {
+        return (
+          '<div class="dv-feed-item"><div class="dv-feed-icon">' + icon(f.sec.icon, 15) + '</div>' +
+          '<div style="min-width:0"><div class="dv-feed-title">' + esc(f.e.title) + '</div>' +
+          '<div class="dv-feed-meta">' + esc(f.sec.label) + " · " + fmtDate(f.e.date) + " · " + (f.e.comments ? f.e.comments.length : 0) + " сэтгэгдэл</div></div></div>"
+        );
+      }).join("");
+
+  var firstName = (state.session.name || "").split(" ")[0] || state.session.name;
+
+  return (
+    '<div><div class="dv-hero">' +
+      '<div class="dv-hero-eyebrow">' + icon("sparkles", 13) + " " + esc(g ? g.name + " · " + g.age : "") + "</div>" +
+      '<h1 class="dv-hero-h1 dv-display">Сайн уу, ' + esc(firstName) + "</h1>" +
+      '<p class="dv-hero-p">Энэ бол таны бүлгийн ажлын дэвтэр. Төлөвлөгөө, дасгал, ажиглалт, үнэлгээгээ энд бүртгэж, арга зүйчийн саналыг шууд хүлээн авна.</p>' +
+    "</div>" +
+    '<div class="dv-statgrid">' + statCards + "</div>" +
+    '<div class="dv-panel"><div class="dv-panel-h">' + icon("eye", 16) + " Сүүлийн үйл ажиллагаа</div>" + feedHtml + "</div>" +
+    "</div>"
+  );
+}
+
+function entryFormHtml(sectionId, entry) {
+  entry = entry || {};
+  var isEdit = !!entry.id;
+  var dirOptions = ['<option value="">— Сонгоогүй —</option>'].concat(
+    DIRECTIONS.map(function (d) { return '<option value="' + esc(d) + '" ' + (entry.direction === d ? "selected" : "") + ">" + esc(d) + "</option>"; })
+  ).join("");
+  var levelField = sectionId === "assessments"
+    ? '<div class="dv-field" style="margin:0"><label class="dv-label">Түвшин</label><select class="dv-input" name="level"><option value="">— Сонгоогүй —</option>' +
+        LEVELS.map(function (l) { return '<option value="' + esc(l) + '" ' + (entry.level === l ? "selected" : "") + ">" + esc(l) + "</option>"; }).join("") +
+      "</select></div>"
+    : "";
+  return (
+    '<form class="dv-form" data-action="save-entry" data-section="' + sectionId + '" data-id="' + (entry.id || "") + '">' +
+      '<div class="dv-form-grid" style="margin-bottom:14px">' +
+        '<div class="dv-field" style="margin:0"><label class="dv-label">Гарчиг</label><input class="dv-input" name="title" value="' + esc(entry.title || "") + '" placeholder="Ж: Өвлийн улирал — ажиглалт" autofocus></div>' +
+        '<div class="dv-field" style="margin:0"><label class="dv-label">Огноо</label><input class="dv-input" type="date" name="date" value="' + esc(entry.date || todayISO()) + '"></div>' +
+      "</div>" +
+      '<div class="dv-form-grid" style="margin-bottom:14px">' +
+        '<div class="dv-field" style="margin:0"><label class="dv-label">Сургалтын чиглэл</label><select class="dv-input" name="direction">' + dirOptions + "</select></div>" +
+        levelField +
+      "</div>" +
+      '<div class="dv-field" style="margin-bottom:0"><label class="dv-label">Агуулга</label><textarea class="dv-textarea" name="content" placeholder="' + esc(PLACEHOLDERS[sectionId] || "") + '">' + esc(entry.content || "") + "</textarea></div>" +
+      '<div class="dv-form-actions">' +
+        '<button type="button" class="dv-btn dv-btn-ghost dv-btn-sm" data-action="cancel-form">Цуцлах</button>' +
+        '<button type="submit" class="dv-btn dv-btn-primary dv-btn-sm">' + icon("check", 15) + " Хадгалах</button>" +
+      "</div>" +
+    "</form>"
+  );
+}
+
+function commentsHtml(sectionId, entry) {
+  var list = entry.comments || [];
+  var itemsHtml = list.length === 0
+    ? '<div style="font-size:12px;color:var(--ink-faint);padding:8px 0">Сэтгэгдэл алга. Эхний саналаа бичнэ үү.</div>'
+    : list.map(function (c) {
+        return (
+          '<div class="dv-comment"><div class="dv-comment-avatar ' + (c.role === "argazuich" ? "method" : "") + '">' + esc(initials(c.author)) + '</div>' +
+          '<div class="dv-comment-body"><div class="dv-comment-name">' + esc(c.author) + '<span class="role">' + (c.role === "argazuich" ? "Арга зүйч" : "Багш") + "</span></div>" +
+          '<div class="dv-comment-text">' + esc(c.text) + "</div></div></div>"
+        );
+      }).join("");
+  return (
+    '<div class="dv-comments">' + itemsHtml +
+      '<form class="dv-comment-form" data-action="add-comment" data-section="' + sectionId + '" data-id="' + entry.id + '">' +
+        '<input class="dv-comment-input" name="text" placeholder="Санал, тайлбар бичих…" autocomplete="off">' +
+        '<button class="dv-btn dv-btn-ghost dv-btn-sm" type="submit">Илгээх</button>' +
+      "</form>" +
+    "</div>"
+  );
+}
+
+function entryCardHtml(sectionId, entry, canEdit) {
+  var ekey = key(sectionId, entry.id);
+  if (state.editingEntry && state.editingEntry.section === sectionId && state.editingEntry.id === entry.id) {
+    return entryFormHtml(sectionId, entry);
+  }
+  var tags =
+    '<span class="dv-tag date">' + fmtDate(entry.date) + "</span>" +
+    (entry.direction ? '<span class="dv-tag">' + esc(entry.direction) + "</span>" : "") +
+    (entry.level ? '<span class="dv-tag level">' + esc(entry.level) + "</span>" : "");
+
+  var actions = "";
+  if (canEdit) {
+    if (state.confirmDelete === ekey) {
+      actions = '<button class="dv-btn dv-btn-danger dv-btn-sm" data-action="delete-entry" data-section="' + sectionId + '" data-id="' + entry.id + '">Устгах уу?</button>';
+    } else {
+      actions =
+        '<button class="dv-icon-btn" data-action="edit-entry" data-section="' + sectionId + '" data-id="' + entry.id + '" title="Засах">' + icon("pencil", 14) + "</button>" +
+        '<button class="dv-icon-btn danger" data-action="ask-delete" data-section="' + sectionId + '" data-id="' + entry.id + '" title="Устгах">' + icon("trash", 14) + "</button>";
+    }
+  }
+
+  var commentCount = (entry.comments || []).length;
+  var open = !!state.openComments[ekey];
+
+  return (
+    '<div class="dv-entry"><div class="dv-entry-body">' +
+      '<div class="dv-entry-top"><div style="min-width:0"><div class="dv-entry-title">' + esc(entry.title) + '</div><div class="dv-entry-tags">' + tags + "</div></div>" +
+      (canEdit ? '<div class="dv-actionrow">' + actions + "</div>" : "") +
+      "</div>" +
+      '<div class="dv-entry-content">' + esc(entry.content) + "</div>" +
+      '<div class="dv-entry-foot"><span class="dv-entry-author">Бичсэн: ' + esc(entry.author) + '</span>' +
+      '<button class="dv-comment-toggle" data-action="toggle-comments" data-section="' + sectionId + '" data-id="' + entry.id + '">' + icon("message", 14) + " " + (commentCount > 0 ? commentCount + " сэтгэгдэл" : "Сэтгэгдэл") + "</button></div>" +
+    "</div>" +
+    (open ? commentsHtml(sectionId, entry) : "") +
+    "</div>"
+  );
+}
+
+function sectionHtml(sectionId, groupId) {
+  var sec = sectionOf(sectionId);
+  var d = ensureEntries(groupId);
+  var list = (d[sectionId] || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var canEdit = state.session.role === "teacher";
+  var g = groupOf(groupId);
+
+  var addBtn = (canEdit && state.addingSection !== sectionId)
+    ? '<button class="dv-btn dv-btn-primary dv-btn-sm" data-action="open-add" data-section="' + sectionId + '">' + icon("plus", 15) + " Шинээр нэмэх</button>"
+    : "";
+
+  var formHtml = (state.addingSection === sectionId) ? entryFormHtml(sectionId, null) : "";
+
+  var listHtml;
+  if (list.length === 0 && state.addingSection !== sectionId) {
+    listHtml = '<div class="dv-panel dv-empty">' + icon(sec.icon, 26) + '<div style="margin-top:10px;font-weight:700">Одоогоор бичлэг алга</div><div style="margin-top:4px">' +
+      (canEdit ? "Дээрх товчоор эхний бичлэгээ нэмнэ үү." : "Багш бичлэг нэмэх хүртэл хүлээнэ үү.") + "</div></div>";
+  } else {
+    listHtml = list.map(function (e) { return entryCardHtml(sectionId, e, canEdit); }).join("");
+  }
+
+  return (
+    '<div><div class="dv-sec-head"><div><div class="dv-sec-eyebrow">' + esc(g ? g.name : "") + '</div><h1 class="dv-sec-h1 dv-display">' + esc(sec.label) + '</h1><p class="dv-sec-p">' + esc(sec.desc) + "</p></div>" + addBtn + "</div>" +
+    formHtml + listHtml +
+    "</div>"
+  );
+}
+
+/* =========================================================
+   render()
+========================================================= */
+function render() {
+  var root = document.getElementById("app");
+  if (!state.session) {
+    root.innerHTML = state.preAuth === "landing" ? landingHtml() : loginHtml();
+  } else {
+    root.innerHTML = shellHtml();
+  }
+}
+
+/* =========================================================
+   Үйлдлүүд
+========================================================= */
+function doLogin(code, name) {
+  code = (code || "").trim().toUpperCase();
+  if (!code) { state.loginError = "Кодоо оруулна уу."; render(); return; }
+  if (code === "1234") {
+    state.session = { role: "argazuich", groupId: null, name: name.trim() || "Туршилтын хэрэглэгч" };
+    afterLogin(); return;
+  }
+  if (state.codes.argazuich && code === state.codes.argazuich.toUpperCase()) {
+    state.session = { role: "argazuich", groupId: null, name: name.trim() || "Арга зүйч" };
+    afterLogin(); return;
+  }
+  var found = null;
+  GROUPS.forEach(function (g) { if (state.codes[g.id] && state.codes[g.id].toUpperCase() === code) found = g; });
+  if (found) {
+    state.session = { role: "teacher", groupId: found.id, name: name.trim() || (found.name + " багш") };
+    afterLogin(); return;
+  }
+  state.loginError = "Код танигдсангүй. Дахин шалгана уу.";
+  render();
+}
+function afterLogin() {
+  state.loginError = "";
+  state.activeTab = "home";
+  state.activeGroup = null;
+  state.addingSection = null;
+  state.editingEntry = null;
+  state.openComments = {};
+  state.confirmDelete = null;
+  render();
+}
+function doLogout() {
+  state.session = null;
+  state.preAuth = "landing";
+  state.activeTab = "home";
+  state.activeGroup = null;
+  state.showSettings = false;
+  render();
+}
+function mutateEntries(groupId, fn) {
+  var d = ensureEntries(groupId);
+  var next = fn(d);
+  saveEntries(groupId, next);
+  return next;
+}
+
+/* =========================================================
+   Event delegation
+========================================================= */
+document.addEventListener("DOMContentLoaded", function () {
+  state.codes = ensureCodes();
+  render();
+
+  window.addEventListener("scroll", function () {
+    var s = window.scrollY > 8;
+    if (s !== state.navScrolled) {
+      state.navScrolled = s;
+      var nav = document.querySelector(".lp-nav");
+      if (nav) nav.classList.toggle("scrolled", s);
+    }
+  });
+
+  document.body.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-action]");
+    if (!t) return;
+    var action = t.getAttribute("data-action");
+
+    if (action === "scroll") {
+      var target = document.getElementById(t.getAttribute("data-target"));
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (action === "enter-login") { state.preAuth = "login"; render(); return; }
+    if (action === "back-landing") { state.preAuth = "landing"; state.loginError = ""; render(); return; }
+    if (action === "toggle-hint") { state.showCodeHint = !state.showCodeHint; render(); return; }
+    if (action === "logout") { doLogout(); return; }
+    if (action === "toggle-settings") { state.showSettings = !state.showSettings; render(); return; }
+
+    if (action === "nav-tab") {
+      var isMethod = state.session.role === "argazuich";
+      if (isMethod && !state.activeGroup) return; // must choose a group first
+      state.activeTab = t.getAttribute("data-tab");
+      state.addingSection = null; state.editingEntry = null; state.confirmDelete = null;
+      render(); return;
+    }
+    if (action === "switch-group") {
+      var gid = t.getAttribute("data-group") || null;
+      state.activeGroup = gid; state.activeTab = "home";
+      state.addingSection = null; state.editingEntry = null; state.confirmDelete = null;
+      render(); return;
+    }
+
+    if (action === "open-add") { state.addingSection = t.getAttribute("data-section"); state.editingEntry = null; render(); return; }
+    if (action === "cancel-form") { state.addingSection = null; state.editingEntry = null; render(); return; }
+    if (action === "edit-entry") {
+      state.editingEntry = { section: t.getAttribute("data-section"), id: t.getAttribute("data-id") };
+      state.addingSection = null;
+      render(); return;
+    }
+    if (action === "ask-delete") {
+      state.confirmDelete = key(t.getAttribute("data-section"), t.getAttribute("data-id"));
+      render(); return;
+    }
+    if (action === "delete-entry") {
+      var section = t.getAttribute("data-section"), id = t.getAttribute("data-id");
+      var gid2 = currentGroupId();
+      mutateEntries(gid2, function (d) { d[section] = d[section].filter(function (x) { return x.id !== id; }); return d; });
+      state.confirmDelete = null;
+      showToast("Устгагдлаа");
+      return;
+    }
+    if (action === "toggle-comments") {
+      var ck = key(t.getAttribute("data-section"), t.getAttribute("data-id"));
+      state.openComments[ck] = !state.openComments[ck];
+      render(); return;
+    }
+    if (action === "copy-code") {
+      var role = t.getAttribute("data-role");
+      var val = role === "argazuich" ? state.codes.argazuich : state.codes[role];
+      if (navigator.clipboard) { navigator.clipboard.writeText(val).then(function () { showToast("Хууллаа"); }); }
+      return;
+    }
+    if (action === "regen-code") {
+      var role2 = t.getAttribute("data-role");
+      var next = Object.assign({}, state.codes);
+      next[role2] = genCode(role2 === "argazuich" ? "METHOD" : role2.toUpperCase());
+      state.codes = next;
+      saveCodes(next);
+      showToast("Код шинэчлэгдлээ");
+      return;
+    }
+  });
+
+  document.body.addEventListener("submit", function (e) {
+    var form = e.target.closest("form[data-action]");
+    if (!form) return;
+    e.preventDefault();
+    var action = form.getAttribute("data-action");
+
+    if (action === "submit-login") {
+      var fd = new FormData(form);
+      doLogin(fd.get("code"), fd.get("name") || "");
+      return;
+    }
+
+    if (action === "save-entry") {
+      var sectionId = form.getAttribute("data-section");
+      var id = form.getAttribute("data-id");
+      var fd2 = new FormData(form);
+      var title = (fd2.get("title") || "").trim();
+      var content = (fd2.get("content") || "").trim();
+      if (!title || !content) { showToast("Гарчиг болон агуулгаа бөглөнө үү"); return; }
+      var gid = currentGroupId();
+      if (id) {
+        mutateEntries(gid, function (d) {
+          d[sectionId] = d[sectionId].map(function (x) {
+            if (x.id !== id) return x;
+            return Object.assign({}, x, {
+              title: title, date: fd2.get("date") || todayISO(),
+              direction: fd2.get("direction") || "",
+              level: sectionId === "assessments" ? (fd2.get("level") || "") : "",
+              content: content,
+            });
+          });
+          return d;
+        });
+        state.editingEntry = null;
+        showToast("Хадгалагдлаа");
+      } else {
+        var entry = {
+          id: uid(), title: title, date: fd2.get("date") || todayISO(),
+          direction: fd2.get("direction") || "",
+          level: sectionId === "assessments" ? (fd2.get("level") || "") : "",
+          content: content, author: state.session.name, createdAt: Date.now(), comments: [],
+        };
+        mutateEntries(gid, function (d) { d[sectionId] = [entry].concat(d[sectionId]); return d; });
+        state.addingSection = null;
+        showToast("Бичлэг нэмэгдлээ");
+      }
+      return;
+    }
+
+    if (action === "add-comment") {
+      var sectionId2 = form.getAttribute("data-section");
+      var entryId = form.getAttribute("data-id");
+      var fd3 = new FormData(form);
+      var text = (fd3.get("text") || "").trim();
+      if (!text) return;
+      var comment = { id: uid(), author: state.session.name, role: state.session.role, text: text, createdAt: Date.now() };
+      var gid2 = currentGroupId();
+      mutateEntries(gid2, function (d) {
+        d[sectionId2] = d[sectionId2].map(function (x) {
+          if (x.id !== entryId) return x;
+          var next = Object.assign({}, x);
+          next.comments = (next.comments || []).concat([comment]);
+          return next;
+        });
+        return d;
+      });
+      showToast("Сэтгэгдэл нэмэгдлээ");
+      return;
+    }
+  });
+});
+
+</script>
+</body>
+</html>
